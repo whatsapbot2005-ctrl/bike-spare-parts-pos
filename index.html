@@ -1,424 +1,749 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101b35">
-<title>Sathya Enterprises | Bike POS</title>
+<title>SATHYA ENTERPRISES | Bike Spare Parts POS</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b}
-button,input{font:inherit}
+:root {
+  --blue:#155eef;
+  --navy:#101828;
+  --bg:#f3f6fb;
+  --border:#e4e7ec;
+  --text:#101828;
+  --muted:#667085;
+  --green:#079455;
+  --red:#d92d20;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
 button{cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{width:245px;background:#101b35;color:white;padding:24px 15px;flex-shrink:0}
-.brand{padding:5px 10px 28px;border-bottom:1px solid #293650}
-.brand h2{font-size:19px;letter-spacing:.5px}
-.brand p{font-size:11px;color:#9eacc6;margin-top:7px}
-.menu-title{font-size:10px;color:#8492ac;margin:25px 10px 10px}
-.nav{display:flex;gap:12px;align-items:center;width:100%;padding:13px 12px;border:0;border-radius:8px;background:transparent;color:#c6d0e1;text-align:left;margin:4px 0;font-size:13px}
-.nav.active,.nav:hover{background:#243b67;color:white}
-.main{flex:1;min-width:0}
-.topbar{height:70px;background:white;border-bottom:1px solid #e7ebf2;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
-.topbar h3{font-size:17px}
-.user{font-size:12px;color:#52627b}
-.content{padding:25px;max-width:1450px;margin:auto}
-.welcome{margin-bottom:23px}
-.welcome h1{font-size:23px;margin-bottom:7px}
-.muted{color:#77849a;font-size:12px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:20px 0}
-.card{background:white;border:1px solid #e7ebf2;border-radius:12px;padding:19px;min-width:0}
-.card-label{font-size:12px;color:#78869b}
-.card-value{font-size:25px;font-weight:bold;margin-top:13px}
-.card small{display:block;margin-top:8px;color:#8995a7;font-size:11px}
-.panel{background:white;border:1px solid #e7ebf2;border-radius:12px;padding:20px;margin-top:18px}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.panel-head h3{font-size:15px}
-.primary{background:#2463dc;color:white;border:0;border-radius:7px;padding:11px 16px;font-size:12px}
-.secondary{background:#edf2fa;color:#263d60;border:0;border-radius:7px;padding:10px 14px;font-size:12px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
-th{text-align:left;background:#f6f8fc;color:#6d7b91;padding:13px}
-td{padding:14px 13px;border-bottom:1px solid #edf0f5}
-.empty{text-align:center;padding:35px;color:#8591a4}
+.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{background:white;width:100%;max-width:390px;padding:28px;border-radius:16px;box-shadow:0 8px 30px #10182812}
+.brand{text-align:center;margin-bottom:24px}
+.brand h2{margin:0 0 7px;color:var(--navy)}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.field{margin:13px 0}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field input,.field select,.search-input{width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:white;outline:none}
+.field input:focus,.field select:focus{border-color:var(--blue)}
+.btn{border:0;padding:10px 14px;border-radius:8px;background:var(--blue);color:white;font-weight:600}
+.btn:hover{opacity:.9}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:#eef4ff;color:#1849a9}
+.btn-danger{background:#d92d20}
+.btn-green{background:#079455}
+.btn-dark{background:#344054}
+.full{width:100%}
+.login-error{color:var(--red);font-size:13px;margin-top:12px}
+.app{min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:var(--navy);color:white;padding:20px 14px;z-index:5;overflow:auto}
+.side-brand{padding:8px 10px 22px;border-bottom:1px solid #344054}
+.side-brand h3{margin:0 0 5px;font-size:19px}
+.side-brand small{color:#98a2b3}
+.nav{margin-top:18px}
+.nav button{width:100%;border:0;background:transparent;color:#d0d5dd;text-align:left;padding:12px;border-radius:8px;margin:3px 0}
+.nav button.active,.nav button:hover{background:#253b65;color:white}
+.main{margin-left:245px;padding:24px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.topbar h1{font-size:24px;margin:0}
+.user-info{color:var(--muted);font-size:13px;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:17px}
+.stat small{color:var(--muted)}
+.stat h2{font-size:25px;margin:10px 0 0}
+.panel{margin-bottom:16px}
+.panel h3{margin:0 0 15px;font-size:17px}
 .page{display:none}
 .page.active{display:block}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.field label{display:block;font-size:12px;color:#65738a;margin-bottom:7px}
-.field input,.field select{width:100%;padding:12px;border:1px solid #dce3ee;border-radius:7px;outline:none;background:white;color:#17233b}
-.field input:focus,.field select:focus{border-color:#2463dc}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
-.search{max-width:280px;width:100%;padding:10px;border:1px solid #dce3ee;border-radius:7px}
-.status{font-size:11px;background:#e8f8ef;color:#16834b;padding:5px 9px;border-radius:20px}
-.mobile-menu{display:none;background:#edf2fa;border:0;padding:9px;border-radius:6px}
-.footer{text-align:center;color:#99a3b3;font-size:11px;padding:25px}
-@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row .field{flex:1;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 9px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+th{color:#475467;background:#f9fafb;font-weight:700}
+.table-wrap{overflow-x:auto}
+.muted{color:var(--muted)}
+.badge{padding:4px 8px;border-radius:20px;font-size:11px;background:#ecfdf3;color:#027a48}
+.badge.red{background:#fef3f2;color:#b42318}
+.badge.orange{background:#fffaeb;color:#b54708}
+.two-col{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.cart-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.total-line{display:flex;justify-content:space-between;margin:10px 0}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.small{font-size:12px}
+.mobile-menu{display:none}
+.receipt{display:none}
+@media(max-width:900px){
+ .sidebar{width:210px}.main{margin-left:210px;padding:16px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .two-col{grid-template-columns:1fr}
+}
 @media(max-width:650px){
-.sidebar{position:fixed;z-index:10;left:-260px;top:0;bottom:0;transition:.2s}
-.sidebar.open{left:0}
-.topbar{padding:0 13px;height:60px}
-.mobile-menu{display:block}
-.content{padding:16px 12px}
-.cards{gap:9px}
-.card{padding:14px}
-.card-value{font-size:20px}
-.form-grid{grid-template-columns:1fr}
-.panel{padding:14px}
-.welcome h1{font-size:20px}
+ .sidebar{position:static;width:auto;padding:10px}
+ .side-brand{padding:5px 8px 10px}
+ .nav{display:flex;overflow-x:auto;gap:5px;margin-top:8px}
+ .nav button{white-space:nowrap;width:auto;margin:0;padding:9px;font-size:12px}
+ .main{margin-left:0;padding:13px}
+ .topbar{align-items:flex-start}
+ .topbar h1{font-size:19px}
+ .grid{gap:8px}
+ .stat{padding:12px}
+ .stat h2{font-size:19px}
+}
+@media print{
+ body{background:white}
+ body *{visibility:hidden!important}
+ .receipt,.receipt *{visibility:visible!important}
+ .receipt{display:block!important;position:absolute;left:0;top:0;width:100%;padding:5px;color:#000;font-family:monospace}
+ .no-print{display:none!important}
 }
 </style>
 </head>
 
 <body>
-<div class="app">
 
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <h2>SATHYA ENTERPRISES</h2>
-    <p>BIKE SPARE PARTS POS</p>
-  </div>
-
-  <p class="menu-title">MAIN MENU</p>
-  <button class="nav active" data-page="dashboard">▦ Dashboard</button>
-  <button class="nav" data-page="sales">▣ New Sale</button>
-  <button class="nav" data-page="products">▤ Products & Stock</button>
-  <button class="nav" data-page="customers">♙ Customers</button>
-  <button class="nav" data-page="credit">₹ Credit Management</button>
-
-  <p class="menu-title">MANAGEMENT</p>
-  <button class="nav" data-page="reports">▥ Sales Reports</button>
-  <button class="nav" data-page="settings">⚙ Settings</button>
-
-  <p class="menu-title">ACCOUNT</p>
-  <button class="nav" data-page="login">⇥ Login</button>
-</aside>
-
-<main class="main">
-<header class="topbar">
-  <div style="display:flex;align-items:center;gap:12px">
-    <button class="mobile-menu" onclick="toggleMenu()">☰</button>
-    <h3 id="pageTitle">Dashboard</h3>
-  </div>
-  <div class="user">SATHYA POS · <span id="roleLabel">Not connected</span></div>
-</header>
-
-<div class="content">
-
-<section class="page active" id="dashboard">
-  <div class="welcome">
-    <h1>Dashboard Overview</h1>
-    <p class="muted">Welcome to Sathya Enterprises Management System.</p>
-  </div>
-
-  <div class="cards">
-    <div class="card">
-      <p class="card-label">Today's Sales</p>
-      <div class="card-value" id="todaySales">Rs. 0.00</div>
-      <small>Today's completed sales</small>
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <h2>SATHYA ENTERPRISES</h2>
+      <p>Bike Spare Parts POS System</p>
+      <p>Galle Road, Pothupitiya, Wadduwa</p>
     </div>
-    <div class="card">
-      <p class="card-label">Today's Profit</p>
-      <div class="card-value" id="todayProfit">Rs. 0.00</div>
-      <small>Estimated gross profit</small>
-    </div>
-    <div class="card">
-      <p class="card-label">Total Products</p>
-      <div class="card-value" id="totalProducts">0</div>
-      <small>Products in inventory</small>
-    </div>
-    <div class="card">
-      <p class="card-label">Low Stock Items</p>
-      <div class="card-value" id="lowStock">0</div>
-      <small>Products needing attention</small>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-head">
-      <h3>Recent Sales</h3>
-      <button class="secondary" onclick="showPage('sales')">New Sale</button>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
-        <tbody id="recentSales"><tr><td colspan="5" class="empty">No sales recorded yet.</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section class="page" id="products">
-  <div class="panel">
-    <div class="panel-head">
-      <h3>Product Inventory</h3>
-      <button class="primary" onclick="document.getElementById('productForm').scrollIntoView()">+ Add Product</button>
-    </div>
-    <input class="search" id="productSearch" placeholder="Search products..." oninput="renderProducts()">
-    <div class="table-wrap" style="margin-top:16px">
-      <table>
-        <thead><tr><th>Code</th><th>Product</th><th>Bike Model</th><th>Buy Price</th><th>Sell Price</th><th>Stock</th></tr></thead>
-        <tbody id="productRows"><tr><td colspan="6" class="empty">No products available.</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="panel" id="productForm">
-    <h3 style="margin-bottom:18px">Add New Product</h3>
-    <form onsubmit="addProduct(event)">
-      <div class="form-grid">
-        <div class="field"><label>Product Code</label><input id="pCode" required></div>
-        <div class="field"><label>Product Name</label><input id="pName" required></div>
-        <div class="field"><label>Bike Model</label><input id="pModel" placeholder="e.g. Honda Dio"></div>
-        <div class="field"><label>Buying Price (Rs.)</label><input id="pBuy" type="number" min="0" step="0.01" required></div>
-        <div class="field"><label>Selling Price (Rs.)</label><input id="pSell" type="number" min="0" step="0.01" required></div>
-        <div class="field"><label>Opening Stock</label><input id="pStock" type="number" min="0" step="1" required></div>
+    <form id="loginForm">
+      <div class="field">
+        <label>Email Address</label>
+        <input id="loginEmail" type="email" required placeholder="Enter email">
       </div>
-      <div class="actions"><button class="primary" type="submit">Add Product</button></div>
+      <div class="field">
+        <label>Password</label>
+        <input id="loginPassword" type="password" required placeholder="Enter password">
+      </div>
+      <button class="btn full" id="loginBtn" type="submit">Login</button>
+      <div id="loginError" class="login-error"></div>
     </form>
   </div>
-</section>
-
-<section class="page" id="sales">
-  <div class="panel">
-    <div class="panel-head"><h3>New Sale / Billing</h3><span class="status">POS</span></div>
-    <div class="form-grid">
-      <div class="field"><label>Customer Name</label><input id="saleCustomer" placeholder="Walk-in Customer"></div>
-      <div class="field"><label>Payment Method</label>
-        <select id="paymentMethod"><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>Credit</option></select>
-      </div>
-      <div class="field"><label>Select Product</label><select id="saleProduct"><option value="">Choose product</option></select></div>
-      <div class="field"><label>Quantity</label><input id="saleQty" type="number" min="1" value="1"></div>
-    </div>
-    <div class="actions"><button class="primary" onclick="addToCart()">Add to Cart</button></div>
-    <div class="table-wrap" style="margin-top:22px">
-      <table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead>
-      <tbody id="cartRows"><tr><td colspan="5" class="empty">Cart is empty.</td></tr></tbody></table>
-    </div>
-    <div style="text-align:right;margin-top:20px">
-      <p class="muted">Grand Total</p>
-      <h2 id="cartTotal" style="margin:8px 0">Rs. 0.00</h2>
-      <button class="primary" onclick="checkout()">Complete Sale</button>
-    </div>
-  </div>
-</section>
-
-<section class="page" id="customers">
-  <div class="panel">
-    <div class="panel-head"><h3>Customer Management</h3></div>
-    <form onsubmit="addCustomer(event)">
-      <div class="form-grid">
-        <div class="field"><label>Customer Name</label><input id="cName" required></div>
-        <div class="field"><label>Phone Number</label><input id="cPhone" type="tel"></div>
-      </div>
-      <div class="actions"><button class="primary">Add Customer</button></div>
-    </form>
-    <div class="table-wrap" style="margin-top:20px">
-      <table><thead><tr><th>Name</th><th>Phone</th></tr></thead><tbody id="customerRows"><tr><td colspan="2" class="empty">No customers added.</td></tr></tbody></table>
-    </div>
-  </div>
-</section>
-
-<section class="page" id="credit">
-  <div class="panel">
-    <h3>Credit Management</h3>
-    <p class="muted" style="margin-top:10px">Credit sales and customer outstanding balances will appear here.</p>
-    <div class="empty">No credit records available.</div>
-  </div>
-</section>
-
-<section class="page" id="reports">
-  <div class="panel">
-    <h3>Sales Reports</h3>
-    <p class="muted" style="margin-top:10px">Sales and profit reports will be available after transactions are recorded.</p>
-    <div class="empty">No reports available yet.</div>
-  </div>
-</section>
-
-<section class="page" id="settings">
-  <div class="panel">
-    <h3>Shop Information</h3>
-    <div style="line-height:2;margin-top:15px;font-size:13px">
-      <b>SATHYA ENTERPRISES</b><br>
-      Galle Road, Pothupitiya, Wadduwa<br>
-      Telephone: 077 611 4180<br>
-      Business: Motorcycle Spare Parts
-    </div>
-  </div>
-</section>
-
-<section class="page" id="login">
-  <div class="panel" style="max-width:440px;margin:20px auto">
-    <h3>Staff Login</h3>
-    <p class="muted" style="margin:10px 0 20px">Firebase authentication will be connected in the next development step.</p>
-    <div class="field"><label>Email</label><input type="email" placeholder="Staff email" disabled></div>
-    <div class="field" style="margin-top:13px"><label>Password</label><input type="password" placeholder="Password" disabled></div>
-    <p class="muted" style="margin-top:15px">Login is not activated yet.</p>
-  </div>
-</section>
-
-</div>
-<div class="footer">SATHYA ENTERPRISES · BIKE POS</div>
-</main>
 </div>
 
-<script>
-const products=[];
-const customers=[];
-const cart=[];
-const sales=[];
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <h3>SATHYA ENTERPRISES</h3>
+      <small>BIKE SPARE PARTS POS</small>
+    </div>
+    <nav class="nav">
+      <button class="active" data-page="dashboard">Dashboard</button>
+      <button data-page="sale">New Sale / Billing</button>
+      <button data-page="products">Products & Stock</button>
+      <button data-page="customers">Customers</button>
+      <button data-page="credit">Credit Management</button>
+      <button data-page="reports">Sales Reports</button>
+      <button data-page="settings">Settings</button>
+    </nav>
+  </aside>
 
-function money(value){
- return 'Rs. '+Number(value).toLocaleString('en-LK',{minimumFractionDigits:2});
+  <main class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div>
+        <div class="user-info" id="userInfo">Loading...</div>
+        <button class="btn btn-secondary no-print" id="logoutBtn" style="margin-top:6px">Logout</button>
+      </div>
+    </header>
+
+    <section class="page active" id="dashboard">
+      <div class="grid">
+        <div class="stat"><small>Total Products</small><h2 id="statProducts">0</h2></div>
+        <div class="stat"><small>Total Customers</small><h2 id="statCustomers">0</h2></div>
+        <div class="stat"><small>Today's Sales</small><h2 id="statSales">Rs. 0</h2></div>
+        <div class="stat"><small>Credit Balance</small><h2 id="statCredit">Rs. 0</h2></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h3>Recent Sales</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Total</th><th>Balance</th></tr></thead>
+            <tbody id="recentSales"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Low Stock Products (5 or less)</h3>
+        <div class="table-wrap">
+          <table><thead><tr><th>Product</th><th>Code</th><th>Stock</th></tr></thead><tbody id="lowStock"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="sale">
+      <div class="two-col">
+        <div class="panel">
+          <h3>Add Items to Sale</h3>
+          <div class="field">
+            <label>Search product by name / code / model</label>
+            <input id="saleSearch" placeholder="Type product name or code">
+          </div>
+          <div id="saleResults"></div>
+          <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+          <div class="field">
+            <label>Customer</label>
+            <select id="saleCustomer"><option value="">Walk-in Customer</option></select>
+          </div>
+          <div class="field">
+            <label>Payment Type</label>
+            <select id="paymentType">
+              <option value="cash">Cash / Full Payment</option>
+              <option value="credit">Credit / Part Payment</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Amount Paid (Rs.)</label>
+            <input id="paidAmount" type="number" min="0" step="0.01" value="0">
+          </div>
+          <button class="btn btn-green full" id="completeSaleBtn">Complete Sale</button>
+        </div>
+        <div class="panel">
+          <h3>Current Cart</h3>
+          <div id="cartItems"><div class="empty">No items added</div></div>
+          <div class="total-line"><strong>Total</strong><strong id="cartTotal">Rs. 0.00</strong></div>
+          <div class="total-line"><span>Paid</span><strong id="cartPaid">Rs. 0.00</strong></div>
+          <div class="total-line"><span>Balance</span><strong id="cartBalance">Rs. 0.00</strong></div>
+          <button class="btn btn-secondary full" id="clearCartBtn">Clear Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="products">
+      <div class="panel admin-only">
+        <h3>Add New Product</h3>
+        <form id="productForm">
+          <div class="row">
+            <div class="field"><label>Product Name *</label><input id="pName" required></div>
+            <div class="field"><label>Product Code *</label><input id="pCode" required></div>
+            <div class="field"><label>Bike Model</label><input id="pModel" placeholder="e.g. Honda Dio"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Buying Price (Rs.) *</label><input id="pBuy" type="number" min="0" step="0.01" required></div>
+            <div class="field"><label>Selling Price (Rs.) *</label><input id="pSell" type="number" min="0" step="0.01" required></div>
+            <div class="field"><label>Stock Quantity *</label><input id="pStock" type="number" min="0" step="1" required></div>
+          </div>
+          <button class="btn" type="submit" id="saveProductBtn">Add Product</button>
+          <button class="btn btn-secondary hidden" type="button" id="cancelEditBtn">Cancel Edit</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <div class="field"><label>Search Products</label><input id="productSearch" placeholder="Search name, code or model"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Code</th><th>Model</th><th>Buy</th><th>Sell</th><th>Stock</th><th class="admin-only">Actions</th></tr></thead>
+            <tbody id="productsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="customers">
+      <div class="panel">
+        <h3>Add Customer</h3>
+        <form id="customerForm">
+          <div class="row">
+            <div class="field"><label>Customer Name *</label><input id="cName" required></div>
+            <div class="field"><label>Phone Number</label><input id="cPhone"></div>
+            <div class="field"><label>Address</label><input id="cAddress"></div>
+          </div>
+          <button class="btn" type="submit">Save Customer</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h3>Customer List</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Address</th></tr></thead>
+          <tbody id="customersTable"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page" id="credit">
+      <div class="panel">
+        <h3>Credit Sales / Outstanding Balances</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Payment</th></tr></thead>
+          <tbody id="creditTable"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page" id="reports">
+      <div class="grid">
+        <div class="stat"><small>Total Sales</small><h2 id="reportTotal">Rs. 0</h2></div>
+        <div class="stat"><small>Total Paid</small><h2 id="reportPaid">Rs. 0</h2></div>
+        <div class="stat"><small>Outstanding</small><h2 id="reportBalance">Rs. 0</h2></div>
+        <div class="stat"><small>Estimated Profit</small><h2 id="reportProfit">Rs. 0</h2></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h3>All Sales</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead>
+          <tbody id="reportsTable"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page" id="settings">
+      <div class="panel">
+        <h3>Business Information</h3>
+        <p><strong>Business:</strong> SATHYA ENTERPRISES</p>
+        <p><strong>Address:</strong> Galle Road, Pothupitiya, Wadduwa</p>
+        <p><strong>Phone:</strong> 077 611 4180</p>
+        <p class="muted small">Business information used on receipts.</p>
+      </div>
+      <div class="panel">
+        <h3>Account</h3>
+        <p id="accountDetails"></p>
+        <p class="muted small">User role and access are controlled by Firebase Firestore rules.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="receipt" id="receipt"></div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc,
+  deleteDoc, query, orderBy, onSnapshot, runTransaction,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const money = n => "Rs. " + Number(n || 0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
+const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const dateText = value => {
+  if (!value) return "-";
+  const d = value.toDate ? value.toDate() : new Date(value);
+  return d.toLocaleString("en-LK");
+};
+
+let currentUser = null;
+let currentRole = "";
+let products = [];
+let customers = [];
+let sales = [];
+let cart = [];
+let editingProductId = null;
+let unsubscribers = [];
+
+function notify(message){ alert(message); }
+
+function stopListeners(){
+  unsubscribers.forEach(fn=>fn());
+  unsubscribers=[];
 }
 
-function toggleMenu(){
- document.getElementById('sidebar').classList.toggle('open');
+function showPage(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  $(page).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  const names={dashboard:"Dashboard",sale:"New Sale / Billing",products:"Products & Stock",customers:"Customers",credit:"Credit Management",reports:"Sales Reports",settings:"Settings"};
+  $("pageTitle").textContent=names[page] || "Dashboard";
 }
 
-function showPage(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- const nav=document.querySelector('[data-page="'+id+'"]');
- if(nav)nav.classList.add('active');
- document.getElementById('pageTitle').textContent=nav?nav.textContent.trim():id;
- document.getElementById('sidebar').classList.remove('open');
- if(id==='sales')updateProductOptions();
-}
-
-document.querySelectorAll('.nav').forEach(btn=>{
- btn.addEventListener('click',()=>showPage(btn.dataset.page));
+document.querySelectorAll(".nav button").forEach(button=>{
+  button.addEventListener("click",()=>showPage(button.dataset.page));
 });
 
-function addProduct(e){
- e.preventDefault();
- const code=document.getElementById('pCode').value.trim();
- if(products.some(p=>p.code===code)){
-  alert('Product code already exists.');
-  return;
- }
- const buy=Number(document.getElementById('pBuy').value);
- const sell=Number(document.getElementById('pSell').value);
- if(sell<buy){
-  if(!confirm('Selling price is below buying price. Continue?'))return;
- }
- products.push({
-  code,
-  name:document.getElementById('pName').value.trim(),
-  model:document.getElementById('pModel').value.trim(),
-  buy,sell,
-  stock:Number(document.getElementById('pStock').value)
- });
- e.target.reset();
- renderProducts();
- updateDashboard();
- alert('Product added to this temporary preview.');
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("loginError").textContent="";
+  $("loginBtn").disabled=true;
+  $("loginBtn").textContent="Logging in...";
+  try{
+    await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);
+  }catch(error){
+    $("loginError").textContent=error.message;
+  }finally{
+    $("loginBtn").disabled=false;
+    $("loginBtn").textContent="Login";
+  }
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  stopListeners();
+  await signOut(auth);
+});
+
+onAuthStateChanged(auth,async user=>{
+  stopListeners();
+  currentUser=user;
+  if(!user){
+    $("loginScreen").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    return;
+  }
+  try{
+    const userSnap=await getDoc(doc(db,"users",user.uid));
+    if(!userSnap.exists()){
+      await signOut(auth);
+      $("loginError").textContent="User role not configured. Ask the administrator.";
+      return;
+    }
+    currentRole=userSnap.data().role;
+    if(!["admin","cashier"].includes(currentRole)) throw new Error("Invalid user role.");
+    $("loginScreen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("userInfo").textContent=user.email+" • "+currentRole.toUpperCase();
+    $("accountDetails").textContent=user.email+" — "+currentRole.toUpperCase();
+    document.querySelectorAll(".admin-only").forEach(el=>{
+      el.classList.toggle("hidden",currentRole!=="admin");
+    });
+    startListeners();
+    showPage("dashboard");
+  }catch(error){
+    alert("Login setup error: "+error.message);
+    await signOut(auth);
+  }
+});
+
+function startListeners(){
+  unsubscribers.push(onSnapshot(collection(db,"products"),snap=>{
+    products=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderProducts(); renderSaleSearch(); renderDashboard();
+  },err=>alert("Products error: "+err.message)));
+
+  unsubscribers.push(onSnapshot(collection(db,"customers"),snap=>{
+    customers=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderCustomers(); fillCustomerSelect(); renderDashboard();
+  },err=>alert("Customers error: "+err.message)));
+
+  unsubscribers.push(onSnapshot(query(collection(db,"sales"),orderBy("createdAt","desc")),snap=>{
+    sales=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderDashboard(); renderCredit(); renderReports();
+  },err=>alert("Sales error: "+err.message)));
+}
+
+function renderDashboard(){
+  $("statProducts").textContent=products.length;
+  $("statCustomers").textContent=customers.length;
+  const start=new Date(); start.setHours(0,0,0,0);
+  const today=sales.filter(s=>{
+    const d=s.createdAt?.toDate ? s.createdAt.toDate() : new Date(s.createdAt || 0);
+    return d>=start;
+  });
+  $("statSales").textContent=money(today.reduce((a,s)=>a+Number(s.total||0),0));
+  $("statCredit").textContent=money(sales.reduce((a,s)=>a+Number(s.balance||0),0));
+
+  $("recentSales").innerHTML=sales.slice(0,8).map(s=>`
+    <tr><td>${safe(dateText(s.createdAt))}</td><td>${safe(s.invoice||"-")}</td>
+    <td>${safe(s.customerName||"Walk-in")}</td><td>${money(s.total)}</td><td>${money(s.balance)}</td></tr>
+  `).join("") || `<tr><td colspan="5" class="empty">No sales yet</td></tr>`;
+
+  const low=products.filter(p=>Number(p.stock||0)<=5);
+  $("lowStock").innerHTML=low.map(p=>`
+    <tr><td>${safe(p.name)}</td><td>${safe(p.code)}</td><td><span class="badge red">${Number(p.stock||0)}</span></td></tr>
+  `).join("") || `<tr><td colspan="3" class="empty">No low stock products</td></tr>`;
 }
 
 function renderProducts(){
- const query=document.getElementById('productSearch').value.toLowerCase();
- const filtered=products.filter(p=>(p.name+' '+p.code+' '+p.model).toLowerCase().includes(query));
- document.getElementById('productRows').innerHTML=filtered.length?filtered.map(p=>
- `<tr><td>${escapeHTML(p.code)}</td><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.model)}</td><td>${money(p.buy)}</td><td>${money(p.sell)}</td><td>${p.stock}</td></tr>`
- ).join(''):'<tr><td colspan="6" class="empty">No matching products.</td></tr>';
- updateProductOptions();
+  const term=$("productSearch").value.toLowerCase();
+  const list=products.filter(p=>
+    [p.name,p.code,p.model].some(v=>String(v||"").toLowerCase().includes(term))
+  );
+  $("productsTable").innerHTML=list.map(p=>`
+    <tr>
+      <td>${safe(p.name)}</td><td>${safe(p.code)}</td><td>${safe(p.model||"-")}</td>
+      <td>${money(p.buyPrice)}</td><td>${money(p.sellPrice)}</td>
+      <td>${Number(p.stock||0)}</td>
+      <td class="${currentRole==="admin"?"":"hidden"}">
+        <button class="btn btn-secondary" data-edit="${safe(p.id)}">Edit</button>
+        <button class="btn btn-danger" data-delete="${safe(p.id)}">Delete</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="7" class="empty">No products found</td></tr>`;
+  $("productsTable").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));
+  $("productsTable").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeProduct(b.dataset.delete));
 }
 
-function updateProductOptions(){
- const select=document.getElementById('saleProduct');
- const old=select.value;
- select.innerHTML='<option value="">Choose product</option>'+products.map((p,i)=>
- `<option value="${i}">${escapeHTML(p.name)} (${p.stock} in stock)</option>`
- ).join('');
- if(old!=='')select.value=old;
+$("productSearch").addEventListener("input",renderProducts);
+
+$("productForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(currentRole!=="admin") return notify("Admin only.");
+  const product={
+    name:$("pName").value.trim(),
+    code:$("pCode").value.trim(),
+    model:$("pModel").value.trim(),
+    buyPrice:Number($("pBuy").value),
+    sellPrice:Number($("pSell").value),
+    stock:Number($("pStock").value),
+    updatedAt:serverTimestamp()
+  };
+  if(!product.name||!product.code||product.buyPrice<0||product.sellPrice<0||product.stock<0){
+    return notify("Please enter valid product details.");
+  }
+  try{
+    const duplicate=products.find(p=>p.code.toLowerCase()===product.code.toLowerCase()&&p.id!==editingProductId);
+    if(duplicate) return notify("This product code already exists.");
+    if(editingProductId){
+      await updateDoc(doc(db,"products",editingProductId),product);
+      notify("Product updated.");
+    }else{
+      product.createdAt=serverTimestamp();
+      await addDoc(collection(db,"products"),product);
+      notify("Product added.");
+    }
+    resetProductForm();
+  }catch(error){notify("Save failed: "+error.message);}
+});
+
+function editProduct(id){
+  const p=products.find(x=>x.id===id); if(!p)return;
+  editingProductId=id;
+  $("pName").value=p.name||"";
+  $("pCode").value=p.code||"";
+  $("pModel").value=p.model||"";
+  $("pBuy").value=p.buyPrice||0;
+  $("pSell").value=p.sellPrice||0;
+  $("pStock").value=p.stock||0;
+  $("saveProductBtn").textContent="Update Product";
+  $("cancelEditBtn").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function resetProductForm(){
+  editingProductId=null;
+  $("productForm").reset();
+  $("saveProductBtn").textContent="Add Product";
+  $("cancelEditBtn").classList.add("hidden");
+}
+$("cancelEditBtn").onclick=resetProductForm;
+
+async function removeProduct(id){
+  if(currentRole!=="admin")return;
+  if(!confirm("Delete this product?"))return;
+  try{await deleteDoc(doc(db,"products",id));notify("Product deleted.");}
+  catch(error){notify("Delete failed: "+error.message);}
 }
 
-function addToCart(){
- const index=document.getElementById('saleProduct').value;
- const qty=Number(document.getElementById('saleQty').value);
- if(index===''||qty<1||!Number.isInteger(qty)){alert('Select a product and valid quantity.');return;}
- const product=products[Number(index)];
- if(qty>product.stock){alert('Not enough stock.');return;}
- const existing=cart.find(x=>x.code===product.code);
- if(existing){
-  if(existing.qty+qty>product.stock){alert('Not enough stock.');return;}
-  existing.qty+=qty;
- }else cart.push({code:product.code,name:product.name,price:product.sell,qty});
- renderCart();
-}
-
-function renderCart(){
- document.getElementById('cartRows').innerHTML=cart.length?cart.map((item,i)=>
- `<tr><td>${escapeHTML(item.name)}</td><td>${item.qty}</td><td>${money(item.price)}</td><td>${money(item.price*item.qty)}</td><td><button class="secondary" onclick="removeCart(${i})">Remove</button></td></tr>`
- ).join(''):'<tr><td colspan="5" class="empty">Cart is empty.</td></tr>';
- document.getElementById('cartTotal').textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));
-}
-
-function removeCart(i){cart.splice(i,1);renderCart();}
-
-function checkout(){
- if(!cart.length){alert('Cart is empty.');return;}
- const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
- const method=document.getElementById('paymentMethod').value;
- if(method==='Credit'&&!document.getElementById('saleCustomer').value.trim()){
-  alert('Enter a customer name for a credit sale.');
-  return;
- }
- if(!confirm('Complete sale for '+money(total)+'?'))return;
- const invoice='SE-'+Date.now();
- const profit=cart.reduce((s,x)=>{
-  const p=products.find(p=>p.code===x.code);
-  return s+(x.price-p.buy)*x.qty;
- },0);
- cart.forEach(x=>{
-  const p=products.find(p=>p.code===x.code);
-  p.stock-=x.qty;
- });
- sales.unshift({
-  invoice,
-  customer:document.getElementById('saleCustomer').value.trim()||'Walk-in Customer',
-  total,profit,method,date:new Date()
- });
- cart.length=0;
- renderCart();
- renderProducts();
- updateDashboard();
- alert('Sale completed in temporary preview. Firebase saving and receipt printing will be added in the next step.');
-}
-
-function addCustomer(e){
- e.preventDefault();
- customers.push({
-  name:document.getElementById('cName').value.trim(),
-  phone:document.getElementById('cPhone').value.trim()
- });
- e.target.reset();
- renderCustomers();
-}
+$("customerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    await addDoc(collection(db,"customers"),{
+      name:$("cName").value.trim(),
+      phone:$("cPhone").value.trim(),
+      address:$("cAddress").value.trim(),
+      createdAt:serverTimestamp()
+    });
+    $("customerForm").reset(); notify("Customer saved.");
+  }catch(error){notify("Customer save failed: "+error.message);}
+});
 
 function renderCustomers(){
- document.getElementById('customerRows').innerHTML=customers.length?customers.map(c=>
- `<tr><td>${escapeHTML(c.name)}</td><td>${escapeHTML(c.phone)}</td></tr>`
- ).join(''):'<tr><td colspan="2" class="empty">No customers added.</td></tr>';
+  $("customersTable").innerHTML=customers.map(c=>`
+    <tr><td>${safe(c.name)}</td><td>${safe(c.phone||"-")}</td><td>${safe(c.address||"-")}</td></tr>
+  `).join("")||`<tr><td colspan="3" class="empty">No customers yet</td></tr>`;
+}
+function fillCustomerSelect(){
+  $("saleCustomer").innerHTML=`<option value="">Walk-in Customer</option>`+
+    customers.map(c=>`<option value="${safe(c.id)}">${safe(c.name)}${c.phone?" - "+safe(c.phone):""}</option>`).join("");
 }
 
-function updateDashboard(){
- const today=new Date().toDateString();
- const todays=sales.filter(s=>s.date.toDateString()===today);
- document.getElementById('todaySales').textContent=money(todays.reduce((s,x)=>s+x.total,0));
- document.getElementById('todayProfit').textContent=money(todays.reduce((s,x)=>s+x.profit,0));
- document.getElementById('totalProducts').textContent=products.length;
- document.getElementById('lowStock').textContent=products.filter(p=>p.stock<=5).length;
- document.getElementById('recentSales').innerHTML=sales.length?sales.slice(0,8).map(s=>
- `<tr><td>${escapeHTML(s.invoice)}</td><td>${escapeHTML(s.customer)}</td><td>${s.date.toLocaleString()}</td><td>${money(s.total)}</td><td><span class="status">${escapeHTML(s.method)}</span></td></tr>`
- ).join(''):'<tr><td colspan="5" class="empty">No sales recorded yet.</td></tr>';
+function renderSaleSearch(){
+  const term=$("saleSearch").value.toLowerCase();
+  const found=products.filter(p=>Number(p.stock)>0&&[p.name,p.code,p.model].some(v=>String(v||"").toLowerCase().includes(term))).slice(0,15);
+  $("saleResults").innerHTML=found.map(p=>`
+    <div class="cart-line">
+      <div><strong>${safe(p.name)}</strong><br><span class="muted">${safe(p.code)} • Stock ${Number(p.stock)}</span><br>${money(p.sellPrice)}</div>
+      <button class="btn btn-secondary" data-add="${safe(p.id)}">Add</button>
+    </div>`).join("")||`<div class="empty">No matching products</div>`;
+  $("saleResults").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addToCart(b.dataset.add));
+}
+$("saleSearch").addEventListener("input",renderSaleSearch);
+
+function addToCart(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const existing=cart.find(x=>x.productId===id);
+  if(existing){
+    if(existing.qty>=Number(p.stock))return notify("Not enough stock.");
+    existing.qty++;
+  }else{
+    cart.push({productId:p.id,name:p.name,code:p.code,qty:1,price:Number(p.sellPrice),buyPrice:Number(p.buyPrice)});
+  }
+  renderCart();
+}
+function renderCart(){
+  $("cartItems").innerHTML=cart.map((item,i)=>`
+    <div class="cart-line">
+      <div style="flex:1"><strong>${safe(item.name)}</strong><br>${money(item.price)} × ${item.qty}
+        <div class="actions" style="margin-top:6px">
+          <button class="btn btn-secondary" data-minus="${i}">−</button>
+          <button class="btn btn-secondary" data-plus="${i}">+</button>
+          <button class="btn btn-danger" data-remove="${i}">Remove</button>
+        </div>
+      </div><strong>${money(item.price*item.qty)}</strong>
+    </div>`).join("")||`<div class="empty">No items added</div>`;
+  $("cartItems").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQty(+b.dataset.minus,-1));
+  $("cartItems").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty(+b.dataset.plus,1));
+  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);renderCart();});
+  const total=cart.reduce((a,x)=>a+x.price*x.qty,0);
+  const paid=Math.min(Number($("paidAmount").value||0),total);
+  $("cartTotal").textContent=money(total);
+  $("cartPaid").textContent=money(paid);
+  $("cartBalance").textContent=money(Math.max(0,total-paid));
+}
+function changeQty(i,delta){
+  const item=cart[i];if(!item)return;
+  const p=products.find(x=>x.id===item.productId);
+  const next=item.qty+delta;
+  if(next<1){cart.splice(i,1);}
+  else if(next>Number(p?.stock||0)){notify("Not enough stock.");}
+  else item.qty=next;
+  renderCart();
+}
+$("paidAmount").addEventListener("input",renderCart);
+$("clearCartBtn").onclick=()=>{cart=[];renderCart();};
+
+$("completeSaleBtn").addEventListener("click",async()=>{
+  if(!cart.length)return notify("Please add products first.");
+  const total=cart.reduce((a,x)=>a+x.price*x.qty,0);
+  const paid=Number($("paidAmount").value||0);
+  if(!Number.isFinite(paid)||paid<0||paid>total)return notify("Enter a valid paid amount.");
+  if(paid<total&&!$("saleCustomer").value)return notify("Select a customer for a credit sale.");
+  const customer=customers.find(c=>c.id===$("saleCustomer").value);
+  const saleRef=doc(collection(db,"sales"));
+  const invoice="SE-"+Date.now().toString().slice(-9);
+  const items=cart.map(x=>({...x}));
+  const balance=total-paid;
+  $("completeSaleBtn").disabled=true;
+  try{
+    await runTransaction(db,async tx=>{
+      const productSnaps=[];
+      for(const item of items){
+        const ref=doc(db,"products",item.productId);
+        const snap=await tx.get(ref);
+        if(!snap.exists())throw new Error(item.name+" no longer exists.");
+        if(Number(snap.data().stock)<item.qty)throw new Error("Insufficient stock: "+item.name);
+        productSnaps.push({ref,snap,item});
+      }
+      for(const entry of productSnaps){
+        tx.update(entry.ref,{stock:Number(entry.snap.data().stock)-entry.item.qty,updatedAt:serverTimestamp()});
+      }
+      const profit=items.reduce((a,x)=>a+(x.price-x.buyPrice)*x.qty,0);
+      tx.set(saleRef,{
+        invoice,
+        customerId:customer?.id||"",
+        customerName:customer?.name||"Walk-in Customer",
+        customerPhone:customer?.phone||"",
+        items,
+        total,
+        paidAmount:paid,
+        balance,
+        paymentType:balance>0?"credit":"cash",
+        profit,
+        createdAt:serverTimestamp(),
+        createdBy:currentUser.uid,
+        createdByEmail:currentUser.email
+      });
+    });
+    const receiptData={invoice,customerName:customer?.name||"Walk-in Customer",customerPhone:customer?.phone||"",items,total,paid,balance};
+    cart=[]; $("paidAmount").value="0"; $("saleCustomer").value="";
+    renderCart(); renderSaleSearch();
+    makeReceipt(receiptData);
+    notify("Sale completed successfully.");
+    window.print();
+  }catch(error){notify("Sale failed: "+error.message);}
+  finally{$("completeSaleBtn").disabled=false;}
+});
+
+function makeReceipt(s){
+  $("receipt").innerHTML=`
+    <div style="text-align:center">
+      <h2 style="margin:0">SATHYA ENTERPRISES</h2>
+      <div>Bike Spare Parts</div>
+      <div>Galle Road, Pothupitiya, Wadduwa</div>
+      <div>Tel: 077 611 4180</div>
+    </div>
+    <hr>
+    <div>Invoice: ${safe(s.invoice)}</div>
+    <div>Date: ${new Date().toLocaleString("en-LK")}</div>
+    <div>Customer: ${safe(s.customerName)}</div>
+    <hr>
+    ${s.items.map(x=>`<div style="margin-bottom:7px">${safe(x.name)}<br>${x.qty} x ${money(x.price)} = ${money(x.qty*x.price)}</div>`).join("")}
+    <hr>
+    <div>Total: ${money(s.total)}</div>
+    <div>Paid: ${money(s.paid)}</div>
+    <div>Balance: ${money(s.balance)}</div>
+    <hr><div style="text-align:center">Thank You! Come Again.</div>
+  `;
 }
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderCredit(){
+  const due=sales.filter(s=>Number(s.balance)>0);
+  $("creditTable").innerHTML=due.map(s=>`
+    <tr><td>${safe(dateText(s.createdAt))}</td><td>${safe(s.invoice)}</td>
+    <td>${safe(s.customerName)}</td><td>${money(s.total)}</td><td>${money(s.paidAmount)}</td>
+    <td><strong>${money(s.balance)}</strong></td>
+    <td><button class="btn btn-green" data-pay="${safe(s.id)}">Add Payment</button></td></tr>
+  `).join("")||`<tr><td colspan="7" class="empty">No outstanding credit sales</td></tr>`;
+  $("creditTable").querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>addCreditPayment(b.dataset.pay));
 }
+
+async function addCreditPayment(id){
+  const sale=sales.find(s=>s.id===id);if(!sale)return;
+  const amount=Number(prompt("Enter payment amount (Rs.):",sale.balance));
+  if(!Number.isFinite(amount)||amount<=0)return;
+  if(amount>Number(sale.balance))return notify("Payment cannot be higher than outstanding balance.");
+  try{
+    await runTransaction(db,async tx=>{
+      const ref=doc(db,"sales",id);
+      const snap=await tx.get(ref);
+      if(!snap.exists())throw new Error("Sale not found.");
+      const data=snap.data();
+      const currentBalance=Number(data.balance||0);
+      if(amount>currentBalance)throw new Error("Balance has changed. Refresh and try again.");
+      const newPaid=Number(data.paidAmount||0)+amount;
+      const newBalance=currentBalance-amount;
+      tx.update(ref,{
+        paidAmount:newPaid,
+        balance:newBalance,
+        paymentType:newBalance>0?"credit":"cash",
+        updatedAt:serverTimestamp()
+      });
+    });
+    notify("Payment recorded.");
+  }catch(error){notify("Payment failed: "+error.message);}
+}
+
+function renderReports(){
+  const total=sales.reduce((a,s)=>a+Number(s.total||0),0);
+  const paid=sales.reduce((a,s)=>a+Number(s.paidAmount||0),0);
+  const balance=sales.reduce((a,s)=>a+Number(s.balance||0),0);
+  const profit=sales.reduce((a,s)=>a+Number(s.profit||0),0);
+  $("reportTotal").textContent=money(total);
+  $("reportPaid").textContent=money(paid);
+  $("reportBalance").textContent=money(balance);
+  $("reportProfit").textContent=money(profit);
+  $("reportsTable").innerHTML=sales.map(s=>`
+    <tr><td>${safe(dateText(s.createdAt))}</td><td>${safe(s.invoice)}</td>
+    <td>${safe(s.customerName)}</td><td>${money(s.total)}</td>
+    <td>${money(s.paidAmount)}</td><td>${money(s.balance)}</td></tr>
+  `).join("")||`<tr><td colspan="6" class="empty">No sales yet</td></tr>`;
+}
+
+renderCart();
 </script>
 </body>
 </html>
