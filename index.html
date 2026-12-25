@@ -208,6 +208,38 @@ th{color:#475467;background:#f9fafb;font-weight:700}
         <div class="panel">
           <h3>Current Cart</h3>
           <div id="cartItems"><div class="empty">No items added</div></div>
+          <div class="field">
+  <label>Bill Discount Type</label>
+  <select id="billDiscountType">
+    <option value="amount">Fixed Amount (Rs.)</option>
+    <option value="percent">Percentage (%)</option>
+  </select>
+</div>
+
+<div class="field">
+  <label>Bill Discount Value</label>
+  <input id="billDiscountValue" type="number" min="0" step="0.01" value="0">
+</div>
+
+<div class="total-line">
+  <span>Subtotal</span>
+  <strong id="cartSubtotal">Rs. 0.00</strong>
+</div>
+
+<div class="total-line">
+  <span>Item Discount</span>
+  <strong id="cartItemDiscount">Rs. 0.00</strong>
+</div>
+
+<div class="total-line">
+  <span>Bill Discount</span>
+  <strong id="cartBillDiscount">Rs. 0.00</strong>
+</div>
+
+<div class="total-line">
+  <strong>Net Total</strong>
+  <strong id="cartTotal">Rs. 0.00</strong>
+</div>
           <div class="total-line"><strong>Total</strong><strong id="cartTotal">Rs. 0.00</strong></div>
           <div class="total-line"><span>Paid</span><strong id="cartPaid">Rs. 0.00</strong></div>
           <div class="total-line"><span>Balance</span><strong id="cartBalance">Rs. 0.00</strong></div>
