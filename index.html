@@ -616,26 +616,145 @@ function addToCart(id){
   }
   renderCart();
 }
-function renderCart(){
-  $("cartItems").innerHTML=cart.map((item,i)=>`
+  
+function calculateDiscount(value, type, base) {
+  value = Math.max(0, Number(value) || 0);
+  if (type === "percent") {
+    value = Math.min(value, 100);
+    return Math.min(base, base * value / 100);
+  }
+  return Math.min(base, value);
+}
+
+function getCartTotals() {
+  const subtotal = cart.reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
+
+  let itemDiscountTotal = 0;
+
+  cart.forEach(item => {
+    const lineTotal = item.price * item.qty;
+    item.discountAmount = calculateDiscount(
+      item.discountValue || 0,
+      item.discountType || "amount",
+      lineTotal
+    );
+    itemDiscountTotal += item.discountAmount;
+  });
+
+  const afterItemDiscount = Math.max(
+    0, subtotal - itemDiscountTotal
+  );
+
+  const billDiscount = calculateDiscount(
+    $("billDiscountValue").value,
+    $("billDiscountType").value,
+    afterItemDiscount
+  );
+
+  const discountTotal = itemDiscountTotal + billDiscount;
+  const total = Math.max(0, subtotal - discountTotal);
+
+  return {
+    subtotal,
+    itemDiscountTotal,
+    billDiscount,
+    discountTotal,
+    total
+  };
+}
+
+function renderCart() {
+  $("cartItems").innerHTML = cart.map((item, i) => `
     <div class="cart-line">
-      <div style="flex:1"><strong>${safe(item.name)}</strong><br>${money(item.price)} × ${item.qty}
+      <div style="flex:1">
+        <strong>${safe(item.name)}</strong><br>
+        ${money(item.price)} × ${item.qty}
+
         <div class="actions" style="margin-top:6px">
           <button class="btn btn-secondary" data-minus="${i}">−</button>
           <button class="btn btn-secondary" data-plus="${i}">+</button>
           <button class="btn btn-danger" data-remove="${i}">Remove</button>
         </div>
-      </div><strong>${money(item.price*item.qty)}</strong>
-    </div>`).join("")||`<div class="empty">No items added</div>`;
-  $("cartItems").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQty(+b.dataset.minus,-1));
-  $("cartItems").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty(+b.dataset.plus,1));
-  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);renderCart();});
-  const total=cart.reduce((a,x)=>a+x.price*x.qty,0);
-  const paid=Math.min(Number($("paidAmount").value||0),total);
-  $("cartTotal").textContent=money(total);
-  $("cartPaid").textContent=money(paid);
-  $("cartBalance").textContent=money(Math.max(0,total-paid));
+
+        <div class="field" style="margin-top:10px">
+          <label>Item Discount Type</label>
+          <select data-item-type="${i}">
+            <option value="amount" ${item.discountType !== "percent" ? "selected" : ""}>Rs.</option>
+            <option value="percent" ${item.discountType === "percent" ? "selected" : ""}>%</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Item Discount Value</label>
+          <input type="number" min="0" step="0.01"
+            value="${Number(item.discountValue || 0)}"
+            data-item-value="${i}">
+        </div>
+
+        <small class="muted">
+          Discount: ${money(item.discountAmount || 0)}
+        </small>
+      </div>
+      <strong>${money(item.price * item.qty)}</strong>
+    </div>
+  `).join("") || `<div class="empty">No items added</div>`;
+
+  $("cartItems").querySelectorAll("[data-minus]").forEach(b =>
+    b.onclick = () => changeQty(+b.dataset.minus, -1)
+  );
+
+  $("cartItems").querySelectorAll("[data-plus]").forEach(b =>
+    b.onclick = () => changeQty(+b.dataset.plus, 1)
+  );
+
+  $("cartItems").querySelectorAll("[data-remove]").forEach(b =>
+    b.onclick = () => {
+      cart.splice(+b.dataset.remove, 1);
+      renderCart();
+    }
+  );
+
+  $("cartItems").querySelectorAll("[data-item-type]").forEach(el =>
+    el.onchange = () => {
+      cart[+el.dataset.itemType].discountType = el.value;
+      renderCart();
+    }
+  );
+
+  $("cartItems").querySelectorAll("[data-item-value]").forEach(el =>
+    el.oninput = () => {
+      cart[+el.dataset.itemValue].discountValue = Math.max(
+        0, Number(el.value) || 0
+      );
+      renderCartTotals();
+    }
+  );
+
+  renderCartTotals();
 }
+
+function renderCartTotals() {
+  const totals = getCartTotals();
+  const paid = Math.min(
+    Math.max(0, Number($("paidAmount").value) || 0),
+    totals.total
+  );
+
+  $("cartSubtotal").textContent = money(totals.subtotal);
+  $("cartItemDiscount").textContent = money(totals.itemDiscountTotal);
+  $("cartBillDiscount").textContent = money(totals.billDiscount);
+  $("cartTotal").textContent = money(totals.total);
+  $("cartPaid").textContent = money(paid);
+  $("cartBalance").textContent = money(
+    Math.max(0, totals.total - paid)
+  );
+}
+
+$("billDiscountType").addEventListener("change", renderCartTotals);
+$("billDiscountValue").addEventListener("input", renderCartTotals);
+
 function changeQty(i,delta){
   const item=cart[i];if(!item)return;
   const p=products.find(x=>x.id===item.productId);
@@ -645,7 +764,7 @@ function changeQty(i,delta){
   else item.qty=next;
   renderCart();
 }
-$("paidAmount").addEventListener("input",renderCart);
+$("paidAmount").addEventListener("input",renderCartTotals);
 $("clearCartBtn").onclick=()=>{cart=[];renderCart();};
 
 $("completeSaleBtn").addEventListener("click",async()=>{
