@@ -612,8 +612,17 @@ function addToCart(id){
     if(existing.qty>=Number(p.stock))return notify("Not enough stock.");
     existing.qty++;
   }else{
-    cart.push({productId:p.id,name:p.name,code:p.code,qty:1,price:Number(p.sellPrice),buyPrice:Number(p.buyPrice)});
-  }
+  cart.push({
+  productId: p.id,
+  name: p.name,
+  code: p.code,
+  qty: 1,
+  price: Number(p.sellPrice),
+  buyPrice: Number(p.buyPrice),
+  discountType: "amount",
+  discountValue: 0,
+  discountAmount: 0
+});
   renderCart();
 }
   
