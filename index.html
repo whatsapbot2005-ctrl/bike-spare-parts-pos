@@ -776,56 +776,150 @@ function changeQty(i,delta){
 $("paidAmount").addEventListener("input",renderCartTotals);
 $("clearCartBtn").onclick=()=>{cart=[];renderCart();};
 
-$("completeSaleBtn").addEventListener("click",async()=>{
-  if(!cart.length)return notify("Please add products first.");
-  const total=cart.reduce((a,x)=>a+x.price*x.qty,0);
-  const paid=Number($("paidAmount").value||0);
-  if(!Number.isFinite(paid)||paid<0||paid>total)return notify("Enter a valid paid amount.");
-  if(paid<total&&!$("saleCustomer").value)return notify("Select a customer for a credit sale.");
-  const customer=customers.find(c=>c.id===$("saleCustomer").value);
-  const saleRef=doc(collection(db,"sales"));
-  const invoice="SE-"+Date.now().toString().slice(-9);
-  const items=cart.map(x=>({...x}));
-  const balance=total-paid;
-  $("completeSaleBtn").disabled=true;
-  try{
-    await runTransaction(db,async tx=>{
-      const productSnaps=[];
-      for(const item of items){
-        const ref=doc(db,"products",item.productId);
-        const snap=await tx.get(ref);
-        if(!snap.exists())throw new Error(item.name+" no longer exists.");
-        if(Number(snap.data().stock)<item.qty)throw new Error("Insufficient stock: "+item.name);
-        productSnaps.push({ref,snap,item});
+$("completeSaleBtn").addEventListener("click", async () => {
+  if (!cart.length) return notify("Please add products first.");
+
+  const totals = getCartTotals();
+  const subtotal = totals.subtotal;
+  const total = totals.total;
+  const paid = Number($("paidAmount").value || 0);
+
+  if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+    return notify("Enter a valid paid amount.");
+  }
+
+  if (paid < total && !$("saleCustomer").value) {
+    return notify("Select a customer for a credit sale.");
+  }
+
+  const customer = customers.find(
+    c => c.id === $("saleCustomer").value
+  );
+
+  const saleRef = doc(collection(db, "sales"));
+  const invoice = "SE-" + Date.now().toString().slice(-9);
+
+  const items = cart.map(item => {
+    const lineTotal = item.price * item.qty;
+    const discount = calculateDiscount(
+      item.discountValue,
+      item.discountType,
+      lineTotal
+    );
+
+    return {
+      ...item,
+      discountAmount: discount,
+      lineTotal: lineTotal - discount
+    };
+  });
+
+  const balance = total - paid;
+
+  // Discount එකෙන් පසු සැබෑ ලාභය
+  const profitBeforeBillDiscount = items.reduce(
+    (sum, item) =>
+      sum + (item.price - item.buyPrice) * item.qty
+      - item.discountAmount,
+    0
+  );
+
+  const profit = profitBeforeBillDiscount - totals.billDiscount;
+
+  $("completeSaleBtn").disabled = true;
+
+  try {
+    await runTransaction(db, async tx => {
+      const productSnaps = [];
+
+      for (const item of items) {
+        const ref = doc(db, "products", item.productId);
+        const snap = await tx.get(ref);
+
+        if (!snap.exists()) {
+          throw new Error(item.name + " no longer exists.");
+        }
+
+        if (Number(snap.data().stock) < item.qty) {
+          throw new Error("Insufficient stock: " + item.name);
+        }
+
+        productSnaps.push({ ref, snap, item });
       }
-      for(const entry of productSnaps){
-        tx.update(entry.ref,{stock:Number(entry.snap.data().stock)-entry.item.qty,updatedAt:serverTimestamp()});
+
+      for (const entry of productSnaps) {
+        tx.update(entry.ref, {
+          stock: Number(entry.snap.data().stock) - entry.item.qty,
+          updatedAt: serverTimestamp()
+        });
       }
-      const profit=items.reduce((a,x)=>a+(x.price-x.buyPrice)*x.qty,0);
-      tx.set(saleRef,{
+
+      tx.set(saleRef, {
         invoice,
-        customerId:customer?.id||"",
-        customerName:customer?.name||"Walk-in Customer",
-        customerPhone:customer?.phone||"",
+        customerId: customer?.id || "",
+        customerName: customer?.name || "Walk-in Customer",
+        customerPhone: customer?.phone || "",
+
         items,
+
+        subtotal,
+        itemDiscountTotal: totals.itemDiscountTotal,
+
+        billDiscount: totals.billDiscount,
+        billDiscountType: $("billDiscountType").value,
+        billDiscountValue: Number($("billDiscountValue").value || 0),
+
+        discountTotal: totals.discountTotal,
         total,
-        paidAmount:paid,
+
+        paidAmount: paid,
         balance,
-        paymentType:balance>0?"credit":"cash",
+
+        paymentType: balance > 0 ? "credit" : "cash",
+
         profit,
-        createdAt:serverTimestamp(),
-        createdBy:currentUser.uid,
-        createdByEmail:currentUser.email
+
+        createdAt: serverTimestamp(),
+        createdBy: currentUser.uid,
+        createdByEmail: currentUser.email
       });
     });
-    const receiptData={invoice,customerName:customer?.name||"Walk-in Customer",customerPhone:customer?.phone||"",items,total,paid,balance};
-    cart=[]; $("paidAmount").value="0"; $("saleCustomer").value="";
-    renderCart(); renderSaleSearch();
+
+    const receiptData = {
+      invoice,
+      customerName: customer?.name || "Walk-in Customer",
+      customerPhone: customer?.phone || "",
+      items,
+      subtotal,
+      itemDiscountTotal: totals.itemDiscountTotal,
+      billDiscount: totals.billDiscount,
+      discountTotal: totals.discountTotal,
+      total,
+      paid,
+      balance
+    };
+
+    cart = [];
+
+    $("paidAmount").value = "0";
+    $("saleCustomer").value = "";
+
+    $("billDiscountValue").value = "0";
+    $("billDiscountType").value = "amount";
+
+    renderCart();
+    renderSaleSearch();
+
     makeReceipt(receiptData);
+
     notify("Sale completed successfully.");
     window.print();
-  }catch(error){notify("Sale failed: "+error.message);}
-  finally{$("completeSaleBtn").disabled=false;}
+
+  } catch (error) {
+    notify("Sale failed: " + error.message);
+  } finally {
+    $("completeSaleBtn").disabled = false;
+  }
 });
 
 function makeReceipt(s){
