@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -208,39 +209,40 @@ th{color:#475467;background:#f9fafb;font-weight:700}
         <div class="panel">
           <h3>Current Cart</h3>
           <div id="cartItems"><div class="empty">No items added</div></div>
+
           <div class="field">
-  <label>Bill Discount Type</label>
-  <select id="billDiscountType">
-    <option value="amount">Fixed Amount (Rs.)</option>
-    <option value="percent">Percentage (%)</option>
-  </select>
-</div>
+            <label>Bill Discount Type</label>
+            <select id="billDiscountType">
+              <option value="amount">Fixed Amount (Rs.)</option>
+              <option value="percent">Percentage (%)</option>
+            </select>
+          </div>
 
-<div class="field">
-  <label>Bill Discount Value</label>
-  <input id="billDiscountValue" type="number" min="0" step="0.01" value="0">
-</div>
+          <div class="field">
+            <label>Bill Discount Value</label>
+            <input id="billDiscountValue" type="number" min="0" step="0.01" value="0">
+          </div>
 
-<div class="total-line">
-  <span>Subtotal</span>
-  <strong id="cartSubtotal">Rs. 0.00</strong>
-</div>
+          <div class="total-line">
+            <span>Subtotal</span>
+            <strong id="cartSubtotal">Rs. 0.00</strong>
+          </div>
 
-<div class="total-line">
-  <span>Item Discount</span>
-  <strong id="cartItemDiscount">Rs. 0.00</strong>
-</div>
+          <div class="total-line">
+            <span>Item Discount</span>
+            <strong id="cartItemDiscount">Rs. 0.00</strong>
+          </div>
 
-<div class="total-line">
-  <span>Bill Discount</span>
-  <strong id="cartBillDiscount">Rs. 0.00</strong>
-</div>
+          <div class="total-line">
+            <span>Bill Discount</span>
+            <strong id="cartBillDiscount">Rs. 0.00</strong>
+          </div>
 
-<div class="total-line">
-  <strong>Net Total</strong>
-  <strong id="cartTotal">Rs. 0.00</strong>
-</div>
-          <div class="total-line"><strong>Total</strong><strong id="cartTotal">Rs. 0.00</strong></div>
+          <div class="total-line">
+            <strong>Net Total</strong>
+            <strong id="cartTotal">Rs. 0.00</strong>
+          </div>
+
           <div class="total-line"><span>Paid</span><strong id="cartPaid">Rs. 0.00</strong></div>
           <div class="total-line"><span>Balance</span><strong id="cartBalance">Rs. 0.00</strong></div>
           <button class="btn btn-secondary full" id="clearCartBtn">Clear Cart</button>
@@ -345,6 +347,7 @@ th{color:#475467;background:#f9fafb;font-weight:700}
 </div>
 
 <div class="receipt" id="receipt"></div>
+
 <script>
 window.addEventListener("error", function(e) {
   alert("JavaScript Error: " + e.message +
@@ -355,7 +358,7 @@ window.addEventListener("unhandledrejection", function(e) {
   alert("Firebase Error: " + e.reason);
 });
 </script>
-  
+
 <script type="module">
 import { auth, db } from "./firebase.js";
 
@@ -366,16 +369,26 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
-  collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc,
+  collection, doc, getDoc, addDoc, updateDoc,
   deleteDoc, query, orderBy, onSnapshot, runTransaction,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
-const money = n => "Rs. " + Number(n || 0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const money = n => "Rs. " + Number(n || 0).toLocaleString("en-LK",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+});
+
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
 }[c]));
+
 const dateText = value => {
   if (!value) return "-";
   const d = value.toDate ? value.toDate() : new Date(value);
@@ -391,7 +404,9 @@ let cart = [];
 let editingProductId = null;
 let unsubscribers = [];
 
-function notify(message){ alert(message); }
+function notify(message){
+  alert(message);
+}
 
 function stopListeners(){
   unsubscribers.forEach(fn=>fn());
@@ -401,8 +416,21 @@ function stopListeners(){
 function showPage(page){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   $(page).classList.add("active");
-  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  const names={dashboard:"Dashboard",sale:"New Sale / Billing",products:"Products & Stock",customers:"Customers",credit:"Credit Management",reports:"Sales Reports",settings:"Settings"};
+
+  document.querySelectorAll(".nav button").forEach(b=>
+    b.classList.toggle("active",b.dataset.page===page)
+  );
+
+  const names={
+    dashboard:"Dashboard",
+    sale:"New Sale / Billing",
+    products:"Products & Stock",
+    customers:"Customers",
+    credit:"Credit Management",
+    reports:"Sales Reports",
+    settings:"Settings"
+  };
+
   $("pageTitle").textContent=names[page] || "Dashboard";
 }
 
@@ -412,11 +440,17 @@ document.querySelectorAll(".nav button").forEach(button=>{
 
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
+
   $("loginError").textContent="";
   $("loginBtn").disabled=true;
   $("loginBtn").textContent="Logging in...";
+
   try{
-    await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);
+    await signInWithEmailAndPassword(
+      auth,
+      $("loginEmail").value.trim(),
+      $("loginPassword").value
+    );
   }catch(error){
     $("loginError").textContent=error.message;
   }finally{
@@ -433,29 +467,41 @@ $("logoutBtn").addEventListener("click",async()=>{
 onAuthStateChanged(auth,async user=>{
   stopListeners();
   currentUser=user;
+
   if(!user){
     $("loginScreen").classList.remove("hidden");
     $("app").classList.add("hidden");
     return;
   }
+
   try{
     const userSnap=await getDoc(doc(db,"users",user.uid));
+
     if(!userSnap.exists()){
       await signOut(auth);
       $("loginError").textContent="User role not configured. Ask the administrator.";
       return;
     }
+
     currentRole=userSnap.data().role;
-    if(!["admin","cashier"].includes(currentRole)) throw new Error("Invalid user role.");
+
+    if(!["admin","cashier"].includes(currentRole)){
+      throw new Error("Invalid user role.");
+    }
+
     $("loginScreen").classList.add("hidden");
     $("app").classList.remove("hidden");
+
     $("userInfo").textContent=user.email+" • "+currentRole.toUpperCase();
     $("accountDetails").textContent=user.email+" — "+currentRole.toUpperCase();
+
     document.querySelectorAll(".admin-only").forEach(el=>{
       el.classList.toggle("hidden",currentRole!=="admin");
     });
+
     startListeners();
     showPage("dashboard");
+
   }catch(error){
     alert("Login setup error: "+error.message);
     await signOut(auth);
@@ -463,68 +509,127 @@ onAuthStateChanged(auth,async user=>{
 });
 
 function startListeners(){
+
   unsubscribers.push(onSnapshot(collection(db,"products"),snap=>{
     products=snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderProducts(); renderSaleSearch(); renderDashboard();
+    renderProducts();
+    renderSaleSearch();
+    renderDashboard();
   },err=>alert("Products error: "+err.message)));
 
   unsubscribers.push(onSnapshot(collection(db,"customers"),snap=>{
     customers=snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderCustomers(); fillCustomerSelect(); renderDashboard();
+    renderCustomers();
+    fillCustomerSelect();
+    renderDashboard();
   },err=>alert("Customers error: "+err.message)));
 
-  unsubscribers.push(onSnapshot(query(collection(db,"sales"),orderBy("createdAt","desc")),snap=>{
-    sales=snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderDashboard(); renderCredit(); renderReports();
-  },err=>alert("Sales error: "+err.message)));
+  unsubscribers.push(onSnapshot(
+    query(collection(db,"sales"),orderBy("createdAt","desc")),
+    snap=>{
+      sales=snap.docs.map(d=>({id:d.id,...d.data()}));
+      renderDashboard();
+      renderCredit();
+      renderReports();
+    },
+    err=>alert("Sales error: "+err.message)
+  ));
 }
 
 function renderDashboard(){
+
   $("statProducts").textContent=products.length;
   $("statCustomers").textContent=customers.length;
-  const start=new Date(); start.setHours(0,0,0,0);
+
+  const start=new Date();
+  start.setHours(0,0,0,0);
+
   const today=sales.filter(s=>{
-    const d=s.createdAt?.toDate ? s.createdAt.toDate() : new Date(s.createdAt || 0);
+    const d=s.createdAt?.toDate
+      ? s.createdAt.toDate()
+      : new Date(s.createdAt || 0);
+
     return d>=start;
   });
-  $("statSales").textContent=money(today.reduce((a,s)=>a+Number(s.total||0),0));
-  $("statCredit").textContent=money(sales.reduce((a,s)=>a+Number(s.balance||0),0));
+
+  $("statSales").textContent=money(
+    today.reduce((a,s)=>a+Number(s.total||0),0)
+  );
+
+  $("statCredit").textContent=money(
+    sales.reduce((a,s)=>a+Number(s.balance||0),0)
+  );
 
   $("recentSales").innerHTML=sales.slice(0,8).map(s=>`
-    <tr><td>${safe(dateText(s.createdAt))}</td><td>${safe(s.invoice||"-")}</td>
-    <td>${safe(s.customerName||"Walk-in")}</td><td>${money(s.total)}</td><td>${money(s.balance)}</td></tr>
-  `).join("") || `<tr><td colspan="5" class="empty">No sales yet</td></tr>`;
+    <tr>
+      <td>${safe(dateText(s.createdAt))}</td>
+      <td>${safe(s.invoice||"-")}</td>
+      <td>${safe(s.customerName||"Walk-in")}</td>
+      <td>${money(s.total)}</td>
+      <td>${money(s.balance)}</td>
+    </tr>
+  `).join("") || `
+    <tr><td colspan="5" class="empty">No sales yet</td></tr>
+  `;
 
   const low=products.filter(p=>Number(p.stock||0)<=5);
+
   $("lowStock").innerHTML=low.map(p=>`
-    <tr><td>${safe(p.name)}</td><td>${safe(p.code)}</td><td><span class="badge red">${Number(p.stock||0)}</span></td></tr>
-  `).join("") || `<tr><td colspan="3" class="empty">No low stock products</td></tr>`;
+    <tr>
+      <td>${safe(p.name)}</td>
+      <td>${safe(p.code)}</td>
+      <td><span class="badge red">${Number(p.stock||0)}</span></td>
+    </tr>
+  `).join("") || `
+    <tr><td colspan="3" class="empty">No low stock products</td></tr>
+  `;
 }
 
 function renderProducts(){
+
   const term=$("productSearch").value.toLowerCase();
+
   const list=products.filter(p=>
-    [p.name,p.code,p.model].some(v=>String(v||"").toLowerCase().includes(term))
+    [p.name,p.code,p.model].some(v=>
+      String(v||"").toLowerCase().includes(term)
+    )
   );
+
   $("productsTable").innerHTML=list.map(p=>`
     <tr>
-      <td>${safe(p.name)}</td><td>${safe(p.code)}</td><td>${safe(p.model||"-")}</td>
-      <td>${money(p.buyPrice)}</td><td>${money(p.sellPrice)}</td>
+      <td>${safe(p.name)}</td>
+      <td>${safe(p.code)}</td>
+      <td>${safe(p.model||"-")}</td>
+      <td>${money(p.buyPrice)}</td>
+      <td>${money(p.sellPrice)}</td>
       <td>${Number(p.stock||0)}</td>
       <td class="${currentRole==="admin"?"":"hidden"}">
         <button class="btn btn-secondary" data-edit="${safe(p.id)}">Edit</button>
         <button class="btn btn-danger" data-delete="${safe(p.id)}">Delete</button>
       </td>
-    </tr>`).join("") || `<tr><td colspan="7" class="empty">No products found</td></tr>`;
-  $("productsTable").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));
-  $("productsTable").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeProduct(b.dataset.delete));
+    </tr>
+  `).join("") || `
+    <tr><td colspan="7" class="empty">No products found</td></tr>
+  `;
+
+  $("productsTable").querySelectorAll("[data-edit]").forEach(b=>
+    b.onclick=()=>editProduct(b.dataset.edit)
+  );
+
+  $("productsTable").querySelectorAll("[data-delete]").forEach(b=>
+    b.onclick=()=>removeProduct(b.dataset.delete)
+  );
 }
 
 $("productSearch").addEventListener("input",renderProducts);
 
 $("productForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  if(currentRole!=="admin") return notify("Admin only.");
+
+  if(currentRole!=="admin"){
+    return notify("Admin only.");
+  }
+
   const product={
     name:$("pName").value.trim(),
     code:$("pCode").value.trim(),
@@ -534,12 +639,30 @@ $("productForm").addEventListener("submit",async e=>{
     stock:Number($("pStock").value),
     updatedAt:serverTimestamp()
   };
-  if(!product.name||!product.code||product.buyPrice<0||product.sellPrice<0||product.stock<0){
+
+  if(
+    !product.name ||
+    !product.code ||
+    !Number.isFinite(product.buyPrice) ||
+    !Number.isFinite(product.sellPrice) ||
+    !Number.isInteger(product.stock) ||
+    product.buyPrice<0 ||
+    product.sellPrice<0 ||
+    product.stock<0
+  ){
     return notify("Please enter valid product details.");
   }
+
   try{
-    const duplicate=products.find(p=>p.code.toLowerCase()===product.code.toLowerCase()&&p.id!==editingProductId);
-    if(duplicate) return notify("This product code already exists.");
+    const duplicate=products.find(p=>
+      String(p.code||"").toLowerCase()===product.code.toLowerCase() &&
+      p.id!==editingProductId
+    );
+
+    if(duplicate){
+      return notify("This product code already exists.");
+    }
+
     if(editingProductId){
       await updateDoc(doc(db,"products",editingProductId),product);
       notify("Product updated.");
@@ -548,133 +671,216 @@ $("productForm").addEventListener("submit",async e=>{
       await addDoc(collection(db,"products"),product);
       notify("Product added.");
     }
+
     resetProductForm();
-  }catch(error){notify("Save failed: "+error.message);}
+
+  }catch(error){
+    notify("Save failed: "+error.message);
+  }
 });
 
 function editProduct(id){
-  const p=products.find(x=>x.id===id); if(!p)return;
+
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+
   editingProductId=id;
+
   $("pName").value=p.name||"";
   $("pCode").value=p.code||"";
   $("pModel").value=p.model||"";
   $("pBuy").value=p.buyPrice||0;
   $("pSell").value=p.sellPrice||0;
   $("pStock").value=p.stock||0;
+
   $("saveProductBtn").textContent="Update Product";
   $("cancelEditBtn").classList.remove("hidden");
+
   window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function resetProductForm(){
+
   editingProductId=null;
   $("productForm").reset();
   $("saveProductBtn").textContent="Add Product";
   $("cancelEditBtn").classList.add("hidden");
 }
+
 $("cancelEditBtn").onclick=resetProductForm;
 
 async function removeProduct(id){
+
   if(currentRole!=="admin")return;
   if(!confirm("Delete this product?"))return;
-  try{await deleteDoc(doc(db,"products",id));notify("Product deleted.");}
-  catch(error){notify("Delete failed: "+error.message);}
+
+  try{
+    await deleteDoc(doc(db,"products",id));
+    notify("Product deleted.");
+  }catch(error){
+    notify("Delete failed: "+error.message);
+  }
 }
 
 $("customerForm").addEventListener("submit",async e=>{
   e.preventDefault();
+
   try{
+    const name=$("cName").value.trim();
+
+    if(!name){
+      return notify("Please enter customer name.");
+    }
+
     await addDoc(collection(db,"customers"),{
-      name:$("cName").value.trim(),
+      name,
       phone:$("cPhone").value.trim(),
       address:$("cAddress").value.trim(),
       createdAt:serverTimestamp()
     });
-    $("customerForm").reset(); notify("Customer saved.");
-  }catch(error){notify("Customer save failed: "+error.message);}
+
+    $("customerForm").reset();
+    notify("Customer saved.");
+
+  }catch(error){
+    notify("Customer save failed: "+error.message);
+  }
 });
 
 function renderCustomers(){
+
   $("customersTable").innerHTML=customers.map(c=>`
-    <tr><td>${safe(c.name)}</td><td>${safe(c.phone||"-")}</td><td>${safe(c.address||"-")}</td></tr>
-  `).join("")||`<tr><td colspan="3" class="empty">No customers yet</td></tr>`;
+    <tr>
+      <td>${safe(c.name)}</td>
+      <td>${safe(c.phone||"-")}</td>
+      <td>${safe(c.address||"-")}</td>
+    </tr>
+  `).join("") || `
+    <tr><td colspan="3" class="empty">No customers yet</td></tr>
+  `;
 }
+
 function fillCustomerSelect(){
-  $("saleCustomer").innerHTML=`<option value="">Walk-in Customer</option>`+
-    customers.map(c=>`<option value="${safe(c.id)}">${safe(c.name)}${c.phone?" - "+safe(c.phone):""}</option>`).join("");
+
+  $("saleCustomer").innerHTML=
+    `<option value="">Walk-in Customer</option>`+
+    customers.map(c=>`
+      <option value="${safe(c.id)}">
+        ${safe(c.name)}${c.phone?" - "+safe(c.phone):""}
+      </option>
+    `).join("");
 }
 
 function renderSaleSearch(){
+
   const term=$("saleSearch").value.toLowerCase();
-  const found=products.filter(p=>Number(p.stock)>0&&[p.name,p.code,p.model].some(v=>String(v||"").toLowerCase().includes(term))).slice(0,15);
+
+  const found=products.filter(p=>
+    Number(p.stock)>0 &&
+    [p.name,p.code,p.model].some(v=>
+      String(v||"").toLowerCase().includes(term)
+    )
+  ).slice(0,15);
+
   $("saleResults").innerHTML=found.map(p=>`
     <div class="cart-line">
-      <div><strong>${safe(p.name)}</strong><br><span class="muted">${safe(p.code)} • Stock ${Number(p.stock)}</span><br>${money(p.sellPrice)}</div>
+      <div>
+        <strong>${safe(p.name)}</strong><br>
+        <span class="muted">${safe(p.code)} • Stock ${Number(p.stock)}</span><br>
+        ${money(p.sellPrice)}
+      </div>
       <button class="btn btn-secondary" data-add="${safe(p.id)}">Add</button>
-    </div>`).join("")||`<div class="empty">No matching products</div>`;
-  $("saleResults").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addToCart(b.dataset.add));
+    </div>
+  `).join("") || `
+    <div class="empty">No matching products</div>
+  `;
+
+  $("saleResults").querySelectorAll("[data-add]").forEach(b=>
+    b.onclick=()=>addToCart(b.dataset.add)
+  );
 }
+
 $("saleSearch").addEventListener("input",renderSaleSearch);
 
+// FIXED: Cart now refreshes whether the product is new or already exists.
 function addToCart(id){
-  const p=products.find(x=>x.id===id);if(!p)return;
+
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+
   const existing=cart.find(x=>x.productId===id);
+
   if(existing){
-    if(existing.qty>=Number(p.stock))return notify("Not enough stock.");
+
+    if(existing.qty>=Number(p.stock)){
+      return notify("Not enough stock.");
+    }
+
     existing.qty++;
+
   }else{
-  cart.push({
-  productId: p.id,
-  name: p.name,
-  code: p.code,
-  qty: 1,
-  price: Number(p.sellPrice),
-  buyPrice: Number(p.buyPrice),
-  discountType: "amount",
-  discountValue: 0,
-  discountAmount: 0
-});
+
+    cart.push({
+      productId:p.id,
+      name:p.name,
+      code:p.code,
+      qty:1,
+      price:Number(p.sellPrice),
+      buyPrice:Number(p.buyPrice),
+      discountType:"amount",
+      discountValue:0,
+      discountAmount:0
+    });
+  }
+
   renderCart();
-  }
-}
-  
-function calculateDiscount(value, type, base) {
-  value = Math.max(0, Number(value) || 0);
-  if (type === "percent") {
-    value = Math.min(value, 100);
-    return Math.min(base, base * value / 100);
-  }
-  return Math.min(base, value);
 }
 
-function getCartTotals() {
-  const subtotal = cart.reduce(
-    (sum, item) => sum + item.price * item.qty, 0
+function calculateDiscount(value,type,base){
+
+  value=Math.max(0,Number(value)||0);
+
+  if(type==="percent"){
+    value=Math.min(value,100);
+    return Math.min(base,base*value/100);
+  }
+
+  return Math.min(base,value);
+}
+
+function getCartTotals(){
+
+  const subtotal=cart.reduce(
+    (sum,item)=>sum+item.price*item.qty,0
   );
 
-  let itemDiscountTotal = 0;
+  let itemDiscountTotal=0;
 
-  cart.forEach(item => {
-    const lineTotal = item.price * item.qty;
-    item.discountAmount = calculateDiscount(
-      item.discountValue || 0,
-      item.discountType || "amount",
+  cart.forEach(item=>{
+
+    const lineTotal=item.price*item.qty;
+
+    item.discountAmount=calculateDiscount(
+      item.discountValue||0,
+      item.discountType||"amount",
       lineTotal
     );
-    itemDiscountTotal += item.discountAmount;
+
+    itemDiscountTotal+=item.discountAmount;
   });
 
-  const afterItemDiscount = Math.max(
-    0, subtotal - itemDiscountTotal
+  const afterItemDiscount=Math.max(
+    0,subtotal-itemDiscountTotal
   );
 
-  const billDiscount = calculateDiscount(
+  const billDiscount=calculateDiscount(
     $("billDiscountValue").value,
     $("billDiscountType").value,
     afterItemDiscount
   );
 
-  const discountTotal = itemDiscountTotal + billDiscount;
-  const total = Math.max(0, subtotal - discountTotal);
+  const discountTotal=itemDiscountTotal+billDiscount;
+  const total=Math.max(0,subtotal-discountTotal);
 
   return {
     subtotal,
@@ -685,8 +891,9 @@ function getCartTotals() {
   };
 }
 
-function renderCart() {
-  $("cartItems").innerHTML = cart.map((item, i) => `
+function renderCart(){
+
+  $("cartItems").innerHTML=cart.map((item,i)=>`
     <div class="cart-line">
       <div style="flex:1">
         <strong>${safe(item.name)}</strong><br>
@@ -701,52 +908,55 @@ function renderCart() {
         <div class="field" style="margin-top:10px">
           <label>Item Discount Type</label>
           <select data-item-type="${i}">
-            <option value="amount" ${item.discountType !== "percent" ? "selected" : ""}>Rs.</option>
-            <option value="percent" ${item.discountType === "percent" ? "selected" : ""}>%</option>
+            <option value="amount" ${item.discountType!=="percent"?"selected":""}>Rs.</option>
+            <option value="percent" ${item.discountType==="percent"?"selected":""}>%</option>
           </select>
         </div>
 
         <div class="field">
           <label>Item Discount Value</label>
           <input type="number" min="0" step="0.01"
-            value="${Number(item.discountValue || 0)}"
+            value="${Number(item.discountValue||0)}"
             data-item-value="${i}">
         </div>
 
-        <small class="muted">
-          Discount: ${money(item.discountAmount || 0)}
+        <small class="muted" data-item-discount="${i}">
+          Discount: ${money(item.discountAmount||0)}
         </small>
       </div>
-      <strong>${money(item.price * item.qty)}</strong>
+
+      <strong>${money(item.price*item.qty)}</strong>
     </div>
-  `).join("") || `<div class="empty">No items added</div>`;
+  `).join("") || `
+    <div class="empty">No items added</div>
+  `;
 
-  $("cartItems").querySelectorAll("[data-minus]").forEach(b =>
-    b.onclick = () => changeQty(+b.dataset.minus, -1)
+  $("cartItems").querySelectorAll("[data-minus]").forEach(b=>
+    b.onclick=()=>changeQty(+b.dataset.minus,-1)
   );
 
-  $("cartItems").querySelectorAll("[data-plus]").forEach(b =>
-    b.onclick = () => changeQty(+b.dataset.plus, 1)
+  $("cartItems").querySelectorAll("[data-plus]").forEach(b=>
+    b.onclick=()=>changeQty(+b.dataset.plus,1)
   );
 
-  $("cartItems").querySelectorAll("[data-remove]").forEach(b =>
-    b.onclick = () => {
-      cart.splice(+b.dataset.remove, 1);
+  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>
+    b.onclick=()=>{
+      cart.splice(+b.dataset.remove,1);
       renderCart();
     }
   );
 
-  $("cartItems").querySelectorAll("[data-item-type]").forEach(el =>
-    el.onchange = () => {
-      cart[+el.dataset.itemType].discountType = el.value;
+  $("cartItems").querySelectorAll("[data-item-type]").forEach(el=>
+    el.onchange=()=>{
+      cart[+el.dataset.itemType].discountType=el.value;
       renderCart();
     }
   );
 
-  $("cartItems").querySelectorAll("[data-item-value]").forEach(el =>
-    el.oninput = () => {
-      cart[+el.dataset.itemValue].discountValue = Math.max(
-        0, Number(el.value) || 0
+  $("cartItems").querySelectorAll("[data-item-value]").forEach(el=>
+    el.oninput=()=>{
+      cart[+el.dataset.itemValue].discountValue=Math.max(
+        0,Number(el.value)||0
       );
       renderCartTotals();
     }
@@ -755,64 +965,96 @@ function renderCart() {
   renderCartTotals();
 }
 
-function renderCartTotals() {
-  const totals = getCartTotals();
-  const paid = Math.min(
-    Math.max(0, Number($("paidAmount").value) || 0),
+function renderCartTotals(){
+
+  const totals=getCartTotals();
+
+  const paid=Math.min(
+    Math.max(0,Number($("paidAmount").value)||0),
     totals.total
   );
 
-  $("cartSubtotal").textContent = money(totals.subtotal);
-  $("cartItemDiscount").textContent = money(totals.itemDiscountTotal);
-  $("cartBillDiscount").textContent = money(totals.billDiscount);
-  $("cartTotal").textContent = money(totals.total);
-  $("cartPaid").textContent = money(paid);
-  $("cartBalance").textContent = money(
-    Math.max(0, totals.total - paid)
+  $("cartSubtotal").textContent=money(totals.subtotal);
+  $("cartItemDiscount").textContent=money(totals.itemDiscountTotal);
+  $("cartBillDiscount").textContent=money(totals.billDiscount);
+  $("cartTotal").textContent=money(totals.total);
+  $("cartPaid").textContent=money(paid);
+
+  $("cartBalance").textContent=money(
+    Math.max(0,totals.total-paid)
   );
+
+  // FIXED: Update each item's discount display immediately.
+  $("cartItems").querySelectorAll("[data-item-discount]").forEach(el=>{
+    const i=Number(el.dataset.itemDiscount);
+    const item=cart[i];
+
+    if(item){
+      el.textContent="Discount: "+money(item.discountAmount);
+    }
+  });
 }
 
-$("billDiscountType").addEventListener("change", renderCartTotals);
-$("billDiscountValue").addEventListener("input", renderCartTotals);
+$("billDiscountType").addEventListener("change",renderCartTotals);
+$("billDiscountValue").addEventListener("input",renderCartTotals);
 
 function changeQty(i,delta){
-  const item=cart[i];if(!item)return;
+
+  const item=cart[i];
+  if(!item)return;
+
   const p=products.find(x=>x.id===item.productId);
   const next=item.qty+delta;
-  if(next<1){cart.splice(i,1);}
-  else if(next>Number(p?.stock||0)){notify("Not enough stock.");}
-  else item.qty=next;
+
+  if(next<1){
+    cart.splice(i,1);
+  }else if(next>Number(p?.stock||0)){
+    notify("Not enough stock.");
+  }else{
+    item.qty=next;
+  }
+
   renderCart();
 }
+
 $("paidAmount").addEventListener("input",renderCartTotals);
-$("clearCartBtn").onclick=()=>{cart=[];renderCart();};
 
-$("completeSaleBtn").addEventListener("click", async () => {
-  if (!cart.length) return notify("Please add products first.");
+$("clearCartBtn").onclick=()=>{
+  cart=[];
+  renderCart();
+};
 
-  const totals = getCartTotals();
-  const subtotal = totals.subtotal;
-  const total = totals.total;
-  const paid = Number($("paidAmount").value || 0);
+$("completeSaleBtn").addEventListener("click",async()=>{
 
-  if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+  if(!cart.length){
+    return notify("Please add products first.");
+  }
+
+  const totals=getCartTotals();
+  const subtotal=totals.subtotal;
+  const total=totals.total;
+  const paid=Number($("paidAmount").value||0);
+
+  if(!Number.isFinite(paid)||paid<0||paid>total){
     return notify("Enter a valid paid amount.");
   }
 
-  if (paid < total && !$("saleCustomer").value) {
+  if(paid<total && !$("saleCustomer").value){
     return notify("Select a customer for a credit sale.");
   }
 
-  const customer = customers.find(
-    c => c.id === $("saleCustomer").value
+  const customer=customers.find(
+    c=>c.id===$("saleCustomer").value
   );
 
-  const saleRef = doc(collection(db, "sales"));
-  const invoice = "SE-" + Date.now().toString().slice(-9);
+  const saleRef=doc(collection(db,"sales"));
+  const invoice="SE-"+Date.now().toString().slice(-9);
 
-  const items = cart.map(item => {
-    const lineTotal = item.price * item.qty;
-    const discount = calculateDiscount(
+  const items=cart.map(item=>{
+
+    const lineTotal=item.price*item.qty;
+
+    const discount=calculateDiscount(
       item.discountValue,
       item.discountType,
       lineTotal
@@ -820,103 +1062,112 @@ $("completeSaleBtn").addEventListener("click", async () => {
 
     return {
       ...item,
-      discountAmount: discount,
-      lineTotal: lineTotal - discount
+      discountAmount:discount,
+      lineTotal:lineTotal-discount
     };
   });
 
-  const balance = total - paid;
+  const balance=total-paid;
 
-  // Discount එකෙන් පසු සැබෑ ලාභය
-  const profitBeforeBillDiscount = items.reduce(
-    (sum, item) =>
-      sum + (item.price - item.buyPrice) * item.qty
-      - item.discountAmount,
+  const profitBeforeBillDiscount=items.reduce(
+    (sum,item)=>
+      sum+(item.price-item.buyPrice)*item.qty-item.discountAmount,
     0
   );
 
-  const profit = profitBeforeBillDiscount - totals.billDiscount;
+  const profit=profitBeforeBillDiscount-totals.billDiscount;
 
-  $("completeSaleBtn").disabled = true;
+  $("completeSaleBtn").disabled=true;
 
-  try {
-    await runTransaction(db, async tx => {
-      const productSnaps = [];
+  try{
 
-      for (const item of items) {
-        const ref = doc(db, "products", item.productId);
-        const snap = await tx.get(ref);
+    await runTransaction(db,async tx=>{
 
-        if (!snap.exists()) {
-          throw new Error(item.name + " no longer exists.");
+      const productSnaps=[];
+
+      for(const item of items){
+
+        const ref=doc(db,"products",item.productId);
+        const snap=await tx.get(ref);
+
+        if(!snap.exists()){
+          throw new Error(item.name+" no longer exists.");
         }
 
-        if (Number(snap.data().stock) < item.qty) {
-          throw new Error("Insufficient stock: " + item.name);
+        if(Number(snap.data().stock)<item.qty){
+          throw new Error("Insufficient stock: "+item.name);
         }
 
-        productSnaps.push({ ref, snap, item });
+        productSnaps.push({ref,snap,item});
       }
 
-      for (const entry of productSnaps) {
-        tx.update(entry.ref, {
-          stock: Number(entry.snap.data().stock) - entry.item.qty,
-          updatedAt: serverTimestamp()
+      for(const entry of productSnaps){
+
+        tx.update(entry.ref,{
+          stock:Number(entry.snap.data().stock)-entry.item.qty,
+          updatedAt:serverTimestamp()
         });
       }
 
-      tx.set(saleRef, {
+      tx.set(saleRef,{
+
         invoice,
-        customerId: customer?.id || "",
-        customerName: customer?.name || "Walk-in Customer",
-        customerPhone: customer?.phone || "",
+
+        customerId:customer?.id||"",
+        customerName:customer?.name||"Walk-in Customer",
+        customerPhone:customer?.phone||"",
 
         items,
 
         subtotal,
-        itemDiscountTotal: totals.itemDiscountTotal,
+        itemDiscountTotal:totals.itemDiscountTotal,
 
-        billDiscount: totals.billDiscount,
-        billDiscountType: $("billDiscountType").value,
-        billDiscountValue: Number($("billDiscountValue").value || 0),
+        billDiscount:totals.billDiscount,
+        billDiscountType:$("billDiscountType").value,
+        billDiscountValue:Number($("billDiscountValue").value||0),
 
-        discountTotal: totals.discountTotal,
+        discountTotal:totals.discountTotal,
         total,
 
-        paidAmount: paid,
+        paidAmount:paid,
         balance,
 
-        paymentType: balance > 0 ? "credit" : "cash",
+        paymentType:balance>0?"credit":"cash",
 
         profit,
 
-        createdAt: serverTimestamp(),
-        createdBy: currentUser.uid,
-        createdByEmail: currentUser.email
+        createdAt:serverTimestamp(),
+        createdBy:currentUser.uid,
+        createdByEmail:currentUser.email
       });
     });
 
-    const receiptData = {
+    const receiptData={
+
       invoice,
-      customerName: customer?.name || "Walk-in Customer",
-      customerPhone: customer?.phone || "",
+
+      customerName:customer?.name||"Walk-in Customer",
+      customerPhone:customer?.phone||"",
+
       items,
+
       subtotal,
-      itemDiscountTotal: totals.itemDiscountTotal,
-      billDiscount: totals.billDiscount,
-      discountTotal: totals.discountTotal,
+      itemDiscountTotal:totals.itemDiscountTotal,
+      billDiscount:totals.billDiscount,
+      discountTotal:totals.discountTotal,
+
       total,
       paid,
       balance
     };
 
-    cart = [];
+    cart=[];
 
-    $("paidAmount").value = "0";
-    $("saleCustomer").value = "";
+    $("paidAmount").value="0";
+    $("saleCustomer").value="";
 
-    $("billDiscountValue").value = "0";
-    $("billDiscountType").value = "amount";
+    $("billDiscountValue").value="0";
+    $("billDiscountType").value="amount";
 
     renderCart();
     renderSaleSearch();
@@ -926,15 +1177,20 @@ $("completeSaleBtn").addEventListener("click", async () => {
     notify("Sale completed successfully.");
     window.print();
 
-  } catch (error) {
-    notify("Sale failed: " + error.message);
-  } finally {
-    $("completeSaleBtn").disabled = false;
+  }catch(error){
+
+    notify("Sale failed: "+error.message);
+
+  }finally{
+
+    $("completeSaleBtn").disabled=false;
   }
 });
 
-function makeReceipt(s) {
-  $("receipt").innerHTML = `
+function makeReceipt(s){
+
+  $("receipt").innerHTML=`
+
     <div style="text-align:center">
       <h2 style="margin:0">SATHYA ENTERPRISES</h2>
       <div>Bike Spare Parts</div>
@@ -950,10 +1206,10 @@ function makeReceipt(s) {
 
     <hr>
 
-    ${s.items.map(x => `
+    ${s.items.map(x=>`
       <div style="margin-bottom:7px">
         ${safe(x.name)}<br>
-        ${x.qty} x ${money(x.price)} = ${money(x.price * x.qty)}
+        ${x.qty} x ${money(x.price)} = ${money(x.price*x.qty)}
         <br>Item Discount: ${money(x.discountAmount)}
         <br>Net: ${money(x.lineTotal)}
       </div>
@@ -969,40 +1225,73 @@ function makeReceipt(s) {
     <hr>
 
     <h3>Net Total: ${money(s.total)}</h3>
-    <div>Paid: ${money(s.paidAmount)}</div>
+
+    <div>Paid: ${money(s.paid)}</div>
     <div>Balance: ${money(s.balance)}</div>
 
     <hr>
+
     <div style="text-align:center">Thank You! Come Again.</div>
   `;
 }
 
 function renderCredit(){
+
   const due=sales.filter(s=>Number(s.balance)>0);
+
   $("creditTable").innerHTML=due.map(s=>`
-    <tr><td>${safe(dateText(s.createdAt))}</td><td>${safe(s.invoice)}</td>
-    <td>${safe(s.customerName)}</td><td>${money(s.total)}</td><td>${money(s.paidAmount)}</td>
-    <td><strong>${money(s.balance)}</strong></td>
-    <td><button class="btn btn-green" data-pay="${safe(s.id)}">Add Payment</button></td></tr>
-  `).join("")||`<tr><td colspan="7" class="empty">No outstanding credit sales</td></tr>`;
-  $("creditTable").querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>addCreditPayment(b.dataset.pay));
+    <tr>
+      <td>${safe(dateText(s.createdAt))}</td>
+      <td>${safe(s.invoice)}</td>
+      <td>${safe(s.customerName)}</td>
+      <td>${money(s.total)}</td>
+      <td>${money(s.paidAmount)}</td>
+      <td><strong>${money(s.balance)}</strong></td>
+      <td><button class="btn btn-green" data-pay="${safe(s.id)}">Add Payment</button></td>
+    </tr>
+  `).join("") || `
+    <tr><td colspan="7" class="empty">No outstanding credit sales</td></tr>
+  `;
+
+  $("creditTable").querySelectorAll("[data-pay]").forEach(b=>
+    b.onclick=()=>addCreditPayment(b.dataset.pay)
+  );
 }
 
 async function addCreditPayment(id){
-  const sale=sales.find(s=>s.id===id);if(!sale)return;
+
+  const sale=sales.find(s=>s.id===id);
+  if(!sale)return;
+
   const amount=Number(prompt("Enter payment amount (Rs.):",sale.balance));
+
   if(!Number.isFinite(amount)||amount<=0)return;
-  if(amount>Number(sale.balance))return notify("Payment cannot be higher than outstanding balance.");
+
+  if(amount>Number(sale.balance)){
+    return notify("Payment cannot be higher than outstanding balance.");
+  }
+
   try{
+
     await runTransaction(db,async tx=>{
+
       const ref=doc(db,"sales",id);
       const snap=await tx.get(ref);
-      if(!snap.exists())throw new Error("Sale not found.");
+
+      if(!snap.exists()){
+        throw new Error("Sale not found.");
+      }
+
       const data=snap.data();
       const currentBalance=Number(data.balance||0);
-      if(amount>currentBalance)throw new Error("Balance has changed. Refresh and try again.");
+
+      if(amount>currentBalance){
+        throw new Error("Balance has changed. Refresh and try again.");
+      }
+
       const newPaid=Number(data.paidAmount||0)+amount;
       const newBalance=currentBalance-amount;
+
       tx.update(ref,{
         paidAmount:newPaid,
         balance:newBalance,
@@ -1010,27 +1299,43 @@ async function addCreditPayment(id){
         updatedAt:serverTimestamp()
       });
     });
+
     notify("Payment recorded.");
-  }catch(error){notify("Payment failed: "+error.message);}
+
+  }catch(error){
+
+    notify("Payment failed: "+error.message);
+  }
 }
 
 function renderReports(){
+
   const total=sales.reduce((a,s)=>a+Number(s.total||0),0);
   const paid=sales.reduce((a,s)=>a+Number(s.paidAmount||0),0);
   const balance=sales.reduce((a,s)=>a+Number(s.balance||0),0);
   const profit=sales.reduce((a,s)=>a+Number(s.profit||0),0);
+
   $("reportTotal").textContent=money(total);
   $("reportPaid").textContent=money(paid);
   $("reportBalance").textContent=money(balance);
   $("reportProfit").textContent=money(profit);
+
   $("reportsTable").innerHTML=sales.map(s=>`
-    <tr><td>${safe(dateText(s.createdAt))}</td><td>${safe(s.invoice)}</td>
-    <td>${safe(s.customerName)}</td><td>${money(s.total)}</td>
-    <td>${money(s.paidAmount)}</td><td>${money(s.balance)}</td></tr>
-  `).join("")||`<tr><td colspan="6" class="empty">No sales yet</td></tr>`;
+    <tr>
+      <td>${safe(dateText(s.createdAt))}</td>
+      <td>${safe(s.invoice)}</td>
+      <td>${safe(s.customerName)}</td>
+      <td>${money(s.total)}</td>
+      <td>${money(s.paidAmount)}</td>
+      <td>${money(s.balance)}</td>
+    </tr>
+  `).join("") || `
+    <tr><td colspan="6" class="empty">No sales yet</td></tr>
+  `;
 }
 
 renderCart();
+
 </script>
 </body>
 </html>
