@@ -922,25 +922,47 @@ $("completeSaleBtn").addEventListener("click", async () => {
   }
 });
 
-function makeReceipt(s){
-  $("receipt").innerHTML=`
+function makeReceipt(s) {
+  $("receipt").innerHTML = `
     <div style="text-align:center">
       <h2 style="margin:0">SATHYA ENTERPRISES</h2>
       <div>Bike Spare Parts</div>
       <div>Galle Road, Pothupitiya, Wadduwa</div>
       <div>Tel: 077 611 4180</div>
     </div>
+
     <hr>
+
     <div>Invoice: ${safe(s.invoice)}</div>
     <div>Date: ${new Date().toLocaleString("en-LK")}</div>
     <div>Customer: ${safe(s.customerName)}</div>
+
     <hr>
-    ${s.items.map(x=>`<div style="margin-bottom:7px">${safe(x.name)}<br>${x.qty} x ${money(x.price)} = ${money(x.qty*x.price)}</div>`).join("")}
+
+    ${s.items.map(x => `
+      <div style="margin-bottom:7px">
+        ${safe(x.name)}<br>
+        ${x.qty} x ${money(x.price)} = ${money(x.price * x.qty)}
+        <br>Item Discount: ${money(x.discountAmount)}
+        <br>Net: ${money(x.lineTotal)}
+      </div>
+    `).join("")}
+
     <hr>
-    <div>Total: ${money(s.total)}</div>
-    <div>Paid: ${money(s.paid)}</div>
+
+    <div>Subtotal: ${money(s.subtotal)}</div>
+    <div>Item Discount: ${money(s.itemDiscountTotal)}</div>
+    <div>Bill Discount: ${money(s.billDiscount)}</div>
+    <div>Total Discount: ${money(s.discountTotal)}</div>
+
+    <hr>
+
+    <h3>Net Total: ${money(s.total)}</h3>
+    <div>Paid: ${money(s.paidAmount)}</div>
     <div>Balance: ${money(s.balance)}</div>
-    <hr><div style="text-align:center">Thank You! Come Again.</div>
+
+    <hr>
+    <div style="text-align:center">Thank You! Come Again.</div>
   `;
 }
 
