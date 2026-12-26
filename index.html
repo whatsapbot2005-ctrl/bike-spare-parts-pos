@@ -345,7 +345,17 @@ th{color:#475467;background:#f9fafb;font-weight:700}
 </div>
 
 <div class="receipt" id="receipt"></div>
+<script>
+window.addEventListener("error", function(e) {
+  alert("JavaScript Error: " + e.message +
+        " | Line: " + e.lineno);
+});
 
+window.addEventListener("unhandledrejection", function(e) {
+  alert("Firebase Error: " + e.reason);
+});
+</script>
+  
 <script type="module">
 import { auth, db } from "./firebase.js";
 
