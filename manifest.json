@@ -1,0 +1,16 @@
+{
+  "name": "SATHYA ENTERPRISES POS",
+  "short_name": "SATHYA POS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#101828",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
